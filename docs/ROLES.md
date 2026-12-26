@@ -22,6 +22,8 @@ C/R/U = create/read/update, `-` = tanpa akses.
 ¹ Tidak boleh membuat/mengubah `superadmin`.
 ² Sembunyikan jika atlet di bawah umur.
 
+`head_coach`/`coach` boleh quick-add atlet `incomplete` di venue-nya (tanpa `nik`/`medical_notes`). `admin_cabang` hanya boleh mengubah atlet yang primary venue-nya di scope; pindah cabang butuh scope di venue asal dan tujuan.
+
 Tidak ada role yang bisa mengubah invoice lunas atau hasil ujian terkunci.
 
 ## Data sensitif

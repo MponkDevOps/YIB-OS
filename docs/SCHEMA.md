@@ -44,4 +44,5 @@ Tidak ada unlock. Koreksi invoice/ujian terkunci butuh mekanisme revisi (belum d
 ## Catatan
 - `users` dan `athlete_user_links` tambahan di luar daftar awal, untuk role dan akses ortu/atlet.
 - `athlete_pb_registrations` diasumsikan registrasi Pengurus Besar (PBWI), bukan "personal best".
-- `master_jurus` belum direlasikan ke tabel lain.
+- `master_jurus` direlasikan ke `master_jibengong` lewat `master_jurus_jibengong` (002).
+- 002: `athlete_audit_logs`, `athletes.profile_status`.

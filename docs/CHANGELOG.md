@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2026-12-27
+### Added
+- `002_athletes_intake.sql`: `profile_status`, `birth_date`/`gender` nullable, `athlete_audit_logs`, `master_jurus_jibengong`.
+- `GET/POST /api/athletes`, `GET/PATCH/DELETE /api/athletes/[athleteId]` (DELETE = nonaktif).
+- `db/seed-jibengong.sql`.
+### Changed
+- Log error DB tidak lagi memuat parameter query.
+
 ## [0.2.0] - 2026-12-26
 ### Added
 - Scaffold Next.js App Router + TypeScript + Tailwind + Drizzle (`pg`, Node runtime).

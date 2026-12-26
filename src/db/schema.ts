@@ -1,5 +1,5 @@
-// Cermin db/migrations/001_core.sql (sumber kebenaran). Baru tabel yang dipakai kode.
-import { boolean, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+// Cermin db/migrations/*.sql (sumber kebenaran). Baru tabel yang dipakai kode.
+import { boolean, date, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const userRole = pgEnum("user_role", [
   "superadmin", "admin_all", "admin_cabang", "head_coach", "coach", "ortu_atlet", "atlet",
@@ -32,3 +32,88 @@ export const userVenueScopes = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.venueId] })],
 );
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+const athleteRef = () => uuid("athlete_id").notNull().references(() => athletes.id, { onDelete: "restrict" });
+const venueRef = () => uuid("venue_id").notNull().references(() => trainingVenues.id, { onDelete: "restrict" });
+
+export const athletes = pgTable("athletes", {
+  id: id(),
+  athleteCode: text("athlete_code").notNull().unique(),
+  fullName: text("full_name").notNull(),
+  birthDate: date("birth_date"),
+  gender: text("gender", { enum: ["L", "P"] }),
+  nik: text("nik").unique(),
+  medicalNotes: text("medical_notes"),
+  profileStatus: text("profile_status", { enum: ["incomplete", "complete"] }).notNull().default("complete"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const athleteUserLinks = pgTable(
+  "athlete_user_links",
+  {
+    athleteId: athleteRef(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    relation: text("relation", { enum: ["self", "guardian"] }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.athleteId, t.userId] })],
+);
+
+export const athleteVenueAssignments = pgTable("athlete_venue_assignments", {
+  id: id(),
+  athleteId: athleteRef(),
+  venueId: venueRef(),
+  isPrimary: boolean("is_primary").notNull().default(true),
+  startDate: date("start_date").notNull().defaultNow(),
+  endDate: date("end_date"),
+});
+
+export const athletePbRegistrations = pgTable("athlete_pb_registrations", {
+  id: id(),
+  athleteId: athleteRef(),
+  organization: text("organization").notNull().default("PBWI"),
+  registrationNumber: text("registration_number").notNull(),
+  periodYear: smallint("period_year").notNull(),
+  registeredAt: date("registered_at"),
+  validUntil: date("valid_until"),
+});
+
+export const masterJurus = pgTable("master_jurus", {
+  id: id(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  level: text("level"),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const masterJibengong = pgTable("master_jibengong", {
+  id: id(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const studentJibengongMastery = pgTable("student_jibengong_mastery", {
+  id: id(),
+  athleteId: athleteRef(),
+  jibengongId: uuid("jibengong_id").notNull().references(() => masterJibengong.id, { onDelete: "restrict" }),
+  venueId: venueRef(),
+  masteryLevel: smallint("mastery_level").notNull(),
+  assessedBy: uuid("assessed_by").references(() => users.id, { onDelete: "restrict" }),
+  assessedAt: timestamp("assessed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const athleteAuditLogs = pgTable("athlete_audit_logs", {
+  id: id(),
+  athleteId: athleteRef(),
+  action: text("action").notNull(),
+  fromVenueId: uuid("from_venue_id").references(() => trainingVenues.id),
+  toVenueId: uuid("to_venue_id").references(() => trainingVenues.id),
+  note: text("note"),
+  changedBy: uuid("changed_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
