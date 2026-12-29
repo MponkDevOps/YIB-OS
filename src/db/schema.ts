@@ -79,6 +79,12 @@ export const athletePbRegistrations = pgTable("athlete_pb_registrations", {
   validUntil: date("valid_until"),
 });
 
+const verification = () => ({
+  verificationStatus: text("verification_status", { enum: ["draft", "verified"] }).notNull().default("draft"),
+  verifiedBy: uuid("verified_by").references(() => users.id, { onDelete: "restrict" }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+});
+
 export const masterJurus = pgTable("master_jurus", {
   id: id(),
   code: text("code").notNull().unique(),
@@ -86,6 +92,7 @@ export const masterJurus = pgTable("master_jurus", {
   category: text("category").notNull(),
   level: text("level"),
   isActive: boolean("is_active").notNull().default(true),
+  ...verification(),
 });
 
 export const masterJibengong = pgTable("master_jibengong", {
@@ -95,7 +102,18 @@ export const masterJibengong = pgTable("master_jibengong", {
   category: text("category").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
+  ...verification(),
 });
+
+export const masterJurusJibengong = pgTable(
+  "master_jurus_jibengong",
+  {
+    jurusId: uuid("jurus_id").notNull().references(() => masterJurus.id, { onDelete: "cascade" }),
+    jibengongId: uuid("jibengong_id").notNull().references(() => masterJibengong.id, { onDelete: "cascade" }),
+    ...verification(),
+  },
+  (t) => [primaryKey({ columns: [t.jurusId, t.jibengongId] })],
+);
 
 export const studentJibengongMastery = pgTable("student_jibengong_mastery", {
   id: id(),
@@ -105,6 +123,19 @@ export const studentJibengongMastery = pgTable("student_jibengong_mastery", {
   masteryLevel: smallint("mastery_level").notNull(),
   assessedBy: uuid("assessed_by").references(() => users.id, { onDelete: "restrict" }),
   assessedAt: timestamp("assessed_at", { withTimezone: true }).notNull().defaultNow(),
+  note: text("note"),
+});
+
+/** Diisi trigger DB (003); kode hanya membaca. */
+export const studentJibengongMasteryHistory = pgTable("student_jibengong_mastery_history", {
+  id: id(),
+  athleteId: athleteRef(),
+  jibengongId: uuid("jibengong_id").notNull().references(() => masterJibengong.id, { onDelete: "restrict" }),
+  venueId: venueRef(),
+  masteryLevel: smallint("mastery_level").notNull(),
+  assessedBy: uuid("assessed_by").references(() => users.id, { onDelete: "restrict" }),
+  assessedAt: timestamp("assessed_at", { withTimezone: true }).notNull(),
+  note: text("note"),
 });
 
 export const athleteAuditLogs = pgTable("athlete_audit_logs", {

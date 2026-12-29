@@ -46,3 +46,4 @@ Tidak ada unlock. Koreksi invoice/ujian terkunci butuh mekanisme revisi (belum d
 - `athlete_pb_registrations` diasumsikan registrasi Pengurus Besar (PBWI), bukan "personal best".
 - `master_jurus` direlasikan ke `master_jibengong` lewat `master_jurus_jibengong` (002).
 - 002: `athlete_audit_logs`, `athletes.profile_status`.
+- 003: `verification_status`/`verified_by`/`verified_at` di master dan relasi; `student_jibengong_mastery_history` diisi trigger.

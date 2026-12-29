@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] - 2026-12-29
+### Added
+- `003_master_verification_mastery_history.sql`: status verifikasi master + relasi, `note` mastery, riwayat penilaian append-only.
+- `/api/master/{jurus|jibengong}` (+ `/[id]`, `/[id]/verify`, `/jurus/[id]/jibengong`).
+- `GET/POST/PATCH /api/mastery`.
+- Halaman `/athletes` dan `/athletes/new`.
+
 ## [0.3.0] - 2026-12-27
 ### Added
 - `002_athletes_intake.sql`: `profile_status`, `birth_date`/`gender` nullable, `athlete_audit_logs`, `master_jurus_jibengong`.

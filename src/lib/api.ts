@@ -28,3 +28,11 @@ export async function readJson(request: Request, allowed: readonly string[]): Pr
   if (extra.length) throw new ApiError(400, `Field tidak diizinkan: ${extra.join(", ")}`);
   return body;
 }
+
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** UUID dari path/query/body; selain itu 404. */
+export function uuidOr404(value: unknown): string {
+  if (typeof value !== "string" || !UUID_RE.test(value)) throw notFound();
+  return value.toLowerCase();
+}
