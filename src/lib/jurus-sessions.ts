@@ -5,6 +5,10 @@ export type JurusMasteryStatus = "dikuasai" | "proses" | "belum_mulai";
 export interface JurusSessionDef { jurusId: string; sessionNo: number; title?: string | null; }
 export interface AthleteSessionProgressItem { jurusId: string; sessionNo: number; completedAt?: Date | string | null; }
 
+export function isCoachNoteMaskedRole(role: string): boolean {
+  return role === "ortu_atlet" || role === "atlet";
+}
+
 export function maskCoachNote(note: string | null | undefined, role: string): string | null {
   if (!note || role === "ortu_atlet" || role === "atlet") return null;
   return note;
