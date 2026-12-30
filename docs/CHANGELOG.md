@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - 2026-12-30
+### Added
+- `005_finance_invoices.sql`: `invoice_payments` (append-only), status `partial`, audit `created_at`/`updated_at`/`created_by`.
+- `GET/POST /api/invoices`, `GET/PATCH /api/invoices/[id]` (terbit/batal), `POST /api/invoices/[id]/payments`.
+- Halaman `/finance`, `/finance/new`, `/finance/[invoiceId]`; menu "Keuangan" untuk superadmin, admin_all, admin_cabang.
+### Changed
+- Status `issued` menjadi `unpaid`. Nominal/item terkunci sejak pembayaran pertama.
+
 ## [0.6.0] - 2026-12-30
 ### Added
 - Halaman `/athletes/[athleteId]`: profil (NIK dimask), penempatan cabang, riwayat perubahan sesuai scope.

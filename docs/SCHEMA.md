@@ -36,7 +36,7 @@ erDiagram
 ## Snapshot / lock
 | Objek | Pemicu | Efek |
 |---|---|---|
-| Invoice | `status = 'paid'` | DB isi `snapshot` + `locked_at`; UPDATE/DELETE ditolak |
+| Invoice | `status = 'paid'` (otomatis dari `invoice_payments`) | DB isi `snapshot` + `locked_at`; UPDATE/DELETE ditolak. Nominal/item terkunci sejak pembayaran pertama |
 | Ujian sabuk | cycle `status = 'locked'` (+ `locked_by`) | semua hasil di-snapshot; cycle dan hasil jadi immutable |
 
 Tidak ada unlock. Koreksi invoice/ujian terkunci butuh mekanisme revisi (belum dibuat).

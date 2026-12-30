@@ -1,5 +1,5 @@
 // Cermin db/migrations/*.sql (sumber kebenaran). Baru tabel yang dipakai kode.
-import { boolean, date, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const userRole = pgEnum("user_role", [
   "superadmin", "admin_all", "admin_cabang", "head_coach", "coach", "ortu_atlet", "atlet",
@@ -155,4 +155,42 @@ export const userCredentials = pgTable("user_credentials", {
   failedAttempts: integer("failed_attempts").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type LineItem = { description: string; qty: number; unit_price: number };
+export const invoiceStatus = pgEnum("invoice_status", ["draft", "unpaid", "partial", "paid", "void"]);
+export const paymentMethods = ["cash", "transfer", "qris", "other"] as const;
+
+/** snapshot, locked_at, paid_at, status lunas diisi trigger DB (005). */
+export const invoices = pgTable("invoices", {
+  id: id(),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  athleteId: athleteRef(),
+  venueId: venueRef(),
+  issueDate: date("issue_date").notNull().defaultNow(),
+  dueDate: date("due_date"),
+  lineItems: jsonb("line_items").$type<LineItem[]>().notNull(),
+  totalAmount: bigint("total_amount", { mode: "number" }).notNull(),
+  status: invoiceStatus("status").notNull().default("draft"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  snapshot: jsonb("snapshot"),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "restrict" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invoicePayments = pgTable("invoice_payments", {
+  id: id(),
+  invoiceId: uuid("invoice_id").notNull().references(() => invoices.id, { onDelete: "restrict" }),
+  athleteId: athleteRef(),
+  venueId: venueRef(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  method: text("method", { enum: paymentMethods }).notNull(),
+  paidOn: date("paid_on").notNull(),
+  reference: text("reference"),
+  note: text("note"),
+  recordedBy: uuid("recorded_by").notNull().references(() => users.id, { onDelete: "restrict" }),
+  requestId: uuid("request_id").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
