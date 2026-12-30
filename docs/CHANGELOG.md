@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0] - 2026-12-30
+### Added
+- Halaman `/curriculum` (jurus, JibenGong, tambah jurus, verifikasi) dan `/curriculum/jurus/[jurusId]` (mapping).
+- Halaman `/curriculum/mastery`: evaluasi per atlet sesuai scope cabang, penguasaan saat ini, riwayat.
+- Menu "Kurikulum" (staf) / "Progres latihan" (ortu/atlet, hanya baca, tanpa catatan pelatih).
+- Tidak ada migrasi baru.
+
 ## [0.7.0] - 2026-12-30
 ### Added
 - `005_finance_invoices.sql`: `invoice_payments` (append-only), status `partial`, audit `created_at`/`updated_at`/`created_by`.

@@ -5,6 +5,8 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { ATHLETE_CREATE_ROLES, ATHLETE_READ_ROLES } from "@/lib/athletes";
 import { INVOICE_ROLES } from "@/lib/invoices";
+import { MASTER_READ_ROLES } from "@/lib/master";
+import { isOwnRole } from "@/lib/mastery";
 import { ALL_SCOPE_ROLES, VENUE_READ_ROLES, VENUE_SCOPE_ROLES, type Role } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
 import { scopedVenues } from "@/lib/venues";
@@ -32,6 +34,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     { href: "/", label: "Beranda" },
     ...(ATHLETE_READ_ROLES.includes(user.role) ? [{ href: "/athletes", label: VENUE_READ_ROLES.includes(user.role) ? "Atlet" : "Data atlet" }] : []),
     ...(ATHLETE_CREATE_ROLES.includes(user.role) ? [{ href: "/athletes/new", label: "Tambah atlet" }] : []),
+    ...(MASTER_READ_ROLES.includes(user.role) ? [isOwnRole(user.role)
+      ? { href: "/curriculum/mastery", label: "Progres latihan" } : { href: "/curriculum", label: "Kurikulum" }] : []),
     ...(INVOICE_ROLES.includes(user.role) ? [{ href: "/finance", label: "Keuangan" }] : []),
   ];
 
