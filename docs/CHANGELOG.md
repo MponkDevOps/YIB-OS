@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0] - 2026-12-30
+### Added
+- `004_auth_credentials.sql`: `user_credentials` (hash scrypt, kunci 15 menit setelah 5 gagal).
+- `POST /api/auth/login`, `POST /api/auth/logout`, halaman `/login`, sesi 8 jam (cookie HttpOnly).
+- AppShell (topbar + sidebar per role dan scope) untuk `/`, `/athletes`, `/athletes/new`.
+- `npm run -s password:sql` untuk SQL akun/password di Neon.
+
 ## [0.4.0] - 2026-12-29
 ### Added
 - `003_master_verification_mastery_history.sql`: status verifikasi master + relasi, `note` mastery, riwayat penilaian append-only.

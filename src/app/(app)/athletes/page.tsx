@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { athletes, athleteVenueAssignments as ava } from "@/db/schema";
@@ -15,9 +15,8 @@ type Props = { searchParams: Promise<{ venue_id?: string; page?: string }> };
 
 export default async function AthletesPage({ searchParams }: Props) {
   const user = await getSessionUser();
-  if (!user || !ATHLETE_READ_ROLES.includes(user.role)) {
-    return <main className="mx-auto max-w-3xl p-6">Sesi tidak ada atau sudah habis. Silakan login ulang.</main>;
-  }
+  if (!user) redirect("/login");
+  if (!ATHLETE_READ_ROLES.includes(user.role)) notFound();
   const { venue_id: venueId, page: rawPage } = await searchParams;
   const page = Math.max(Math.trunc(Number(rawPage)) || 1, 1);
   const venues = await scopedVenues(user);
@@ -33,7 +32,7 @@ export default async function AthletesPage({ searchParams }: Props) {
   const href = (p: number) => ({ pathname: "/athletes", query: { ...(venueId && { venue_id: venueId }), page: p } });
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <div className="max-w-3xl">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Atlet</h1>
         {ATHLETE_CREATE_ROLES.includes(user.role) && (
@@ -76,6 +75,6 @@ export default async function AthletesPage({ searchParams }: Props) {
         {page > 1 && <Link href={href(page - 1)}>Sebelumnya</Link>}
         {rows.length > PAGE && <Link href={href(page + 1)}>Berikutnya</Link>}
       </nav>
-    </main>
+    </div>
   );
 }
