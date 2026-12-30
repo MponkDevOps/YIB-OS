@@ -62,7 +62,10 @@ export default async function AthletesPage({ searchParams }: Props) {
             {rows.slice(0, PAGE).map((a) => (
               <tr key={a.athlete_id} className="border-b">
                 <td className="py-2 pr-4 whitespace-nowrap">{a.athlete_code}</td>
-                <td className="py-2 pr-4">{a.full_name}{!a.is_active && " (nonaktif)"}</td>
+                <td className="py-2 pr-4">
+                  <Link href={`/athletes/${a.athlete_id}`} className="underline">{a.full_name}</Link>
+                  {!a.is_active && " (nonaktif)"}
+                </td>
                 <td className="py-2 pr-4 whitespace-nowrap">{a.birth_date ?? "Belum diisi"}</td>
                 <td className="py-2">{a.profile_status === "complete" ? "Lengkap" : "Belum lengkap"}</td>
               </tr>

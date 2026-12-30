@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0] - 2026-12-30
+### Added
+- Halaman `/athletes/[athleteId]`: profil (NIK dimask), penempatan cabang, riwayat perubahan sesuai scope.
+- Aksi pindah cabang dan aktif/nonaktif lewat `PATCH /api/athletes/[athleteId]`.
+### Changed
+- `PATCH` dengan `is_active` kini tercatat di `athlete_audit_logs` (`activated` / `deactivated`).
+- Daftar atlet menaut ke detail; menu aktif mengikuti sub-halaman.
+
 ## [0.5.0] - 2026-12-30
 ### Added
 - `004_auth_credentials.sql`: `user_credentials` (hash scrypt, kunci 15 menit setelah 5 gagal).

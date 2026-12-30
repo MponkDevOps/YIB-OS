@@ -22,7 +22,7 @@ async function load(user: SessionUser, { params }: Context) {
 
 /** Kunci baris atlet; admin_cabang hanya boleh menulis jika primary venue ada di scope-nya. */
 async function lockWritable(tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0], user: SessionUser, id: string) {
-  const [athlete] = await tx.select({ birthDate: athletes.birthDate, gender: athletes.gender })
+  const [athlete] = await tx.select({ birthDate: athletes.birthDate, gender: athletes.gender, isActive: athletes.isActive })
     .from(athletes).where(eq(athletes.id, id)).for("update");
   const [primary] = await tx.select({ id: ava.id, venueId: ava.venueId }).from(ava)
     .where(and(eq(ava.athleteId, id), eq(ava.isPrimary, true), isNull(ava.endDate)));
@@ -60,6 +60,12 @@ export async function PATCH(request: Request, context: Context) {
       if (birthDate && gender) changes.profileStatus = "complete";
       else if (changes.birthDate === null || changes.gender === null) changes.profileStatus = "incomplete";
       if (Object.keys(changes).length) await tx.update(athletes).set(changes).where(eq(athletes.id, id));
+
+      if (changes.isActive !== undefined && changes.isActive !== athlete.isActive) {
+        await tx.insert(athleteAuditLogs).values({
+          athleteId: id, action: changes.isActive ? "activated" : "deactivated", changedBy: user.id,
+        });
+      }
 
       if (!target || target === primary?.venueId) return;
       if (primary) await tx.update(ava).set({ endDate: sql`CURRENT_DATE` }).where(eq(ava.id, primary.id));
