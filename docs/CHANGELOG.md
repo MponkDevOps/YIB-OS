@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- `PATCH`/`DELETE` `/api/master/jurus/[jurusId]` dan `/api/master/jibengong/[id]`, tombol Publish, Edit, Hapus di `/curriculum`.
+- Hapus ditolak (409) jika sudah ada progres/evaluasi atlet; UI menawarkan nonaktifkan.
+### Changed
+- `PATCH /api/master/[kind]/[id]` dipindah ke route per jenis; edit isi tetap mengembalikan status ke draft.
+- `admin_all` kini bisa verifikasi jurus lewat `PATCH` jurus.
+
 ## [0.9.0] - 2027-01-01
 ### Added
 - Sesi jurus (migrasi `006`), `/api/jurus-progress`, menu "Evaluasi" dan hub `/evaluasi` (JibenGong, Mastery Jurus).

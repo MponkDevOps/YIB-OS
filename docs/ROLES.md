@@ -24,7 +24,7 @@ C/R/U = create/read/update, `-` = tanpa akses.
 
 `head_coach`/`coach` boleh quick-add atlet `incomplete` di venue-nya (tanpa `nik`/`medical_notes`). `admin_cabang` hanya boleh mengubah atlet yang primary venue-nya di scope; pindah cabang butuh scope di venue asal dan tujuan.
 
-Verifikasi draft master dan relasi jurus-jibengong: `superadmin`, `head_coach`.
+Verifikasi draft master jurus: `superadmin`, `admin_all`, `head_coach`. Verifikasi jibengong dan relasi jurus-jibengong: `superadmin`, `head_coach`.
 
 Tidak ada role yang bisa mengubah invoice lunas atau hasil ujian terkunci.
 
