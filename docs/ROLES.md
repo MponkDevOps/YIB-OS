@@ -18,6 +18,8 @@ C/R/U = create/read/update, `-` = tanpa akses.
 | Hasil ujian (belum lock) | CRU | R | R | CRU | CRU | - | - |
 | Hasil ujian (locked) | R | R | R | R | R | R | R |
 | Lock cycle | ya | - | - | ya | - | - | - |
+| Profil staf (KTP, rekening) | CRUD | CRUD | - | - | - | - | - |
+| Dokumen atlet & link ortu | CRUD | CRUD | CRUD | - | - | - | - |
 
 ¹ Tidak boleh membuat/mengubah `superadmin`.
 ² Sembunyikan jika atlet di bawah umur.

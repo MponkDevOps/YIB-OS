@@ -32,6 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     : "Data atlet terkait";
   const links = [
     { href: "/", label: "Beranda" },
+    ...(ALL_SCOPE_ROLES.includes(user.role) ? [{ href: "/venues", label: "Cabang" }, { href: "/staff", label: "Staf & admin" }] : []),
     ...(ATHLETE_READ_ROLES.includes(user.role) ? [{ href: "/athletes", label: VENUE_READ_ROLES.includes(user.role) ? "Atlet" : "Data atlet" }] : []),
     ...(ATHLETE_CREATE_ROLES.includes(user.role) ? [{ href: "/athletes/new", label: "Tambah atlet" }] : []),
     ...(MASTER_READ_ROLES.includes(user.role) && !isOwnRole(user.role) ? [{ href: "/curriculum", label: "Kurikulum" }] : []),

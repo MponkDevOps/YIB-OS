@@ -8,6 +8,7 @@ import { ATHLETE_ADMIN_ROLES, ATHLETE_READ_ROLES, findAthletes } from "@/lib/ath
 import { getSessionUser } from "@/lib/auth/session";
 import { scopedVenues } from "@/lib/venues";
 import AthleteActions from "./athlete-actions";
+import { DocumentPanel, EditAthlete, GuardianPanel } from "./core-panels";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,7 @@ export default async function AthleteDetailPage({ params }: { params: Promise<{ 
     ["Tanggal lahir", athlete.birth_date ?? "Belum diisi"],
     ["Jenis kelamin", athlete.gender === "L" ? "Laki-laki" : athlete.gender === "P" ? "Perempuan" : "Belum diisi"],
   ];
+  fields.push(["Sabuk saat ini", athlete.current_belt ?? "Belum diisi"]);
   // Kolom tidak ada = role tidak berhak. NIK dimask di server, angka penuh tidak masuk HTML.
   if ("nik" in athlete) fields.push(["NIK", athlete.nik ? `************${athlete.nik.slice(-4)}` : "Belum diisi"]);
   if ("medical_notes" in athlete) fields.push(["Catatan medis", athlete.medical_notes ?? "Tidak ada catatan"]);
@@ -59,6 +61,16 @@ export default async function AthleteDetailPage({ params }: { params: Promise<{ 
           </div>
         ))}
       </dl>
+
+      {canWrite && (
+        <>
+          <EditAthlete athlete={{ id: athlete.athlete_id, full_name: athlete.full_name, birth_date: athlete.birth_date,
+            gender: athlete.gender, current_belt: athlete.current_belt,
+            medical_notes: "medical_notes" in athlete ? athlete.medical_notes ?? null : null }} />
+          <DocumentPanel athleteId={athlete.athlete_id} />
+          <GuardianPanel athleteId={athlete.athlete_id} />
+        </>
+      )}
 
       {canWrite && (
         <AthleteActions athleteId={athlete.athlete_id} isActive={athlete.is_active}

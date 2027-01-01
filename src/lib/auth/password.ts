@@ -16,3 +16,8 @@ export async function verifyPassword(password: string, stored?: string | null): 
   const actual = await derive(password, Buffer.from(salt ?? "", "base64url"));
   return expected.length === actual.length && timingSafeEqual(actual, expected) && !!stored;
 }
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  return `scrypt$${salt.toString("base64url")}$${(await derive(password, salt)).toString("base64url")}`;
+}

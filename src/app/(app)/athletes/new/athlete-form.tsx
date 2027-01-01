@@ -53,6 +53,7 @@ export default function AthleteForm({ full, venues }: Props) {
           <label className="block">NIK
             <input name="nik" inputMode="numeric" pattern="[0-9]{16}" title="16 digit" autoComplete="off" className={input} />
           </label>
+          <label className="block">Sabuk / tingkat saat ini<input name="current_belt" maxLength={60} className={input} /></label>
           <label className="block">Catatan medis<textarea name="medical_notes" rows={3} className={input} /></label>
         </>
       )}

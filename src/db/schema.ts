@@ -45,6 +45,7 @@ export const athletes = pgTable("athletes", {
   gender: text("gender", { enum: ["L", "P"] }),
   nik: text("nik").unique(),
   medicalNotes: text("medical_notes"),
+  currentBelt: text("current_belt"),
   profileStatus: text("profile_status", { enum: ["incomplete", "complete"] }).notNull().default("complete"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -259,3 +260,30 @@ export const studentJurusSessionProgressHistory = pgTable(
     index("idx_jurus_progress_history_jurus_athlete").on(table.jurusId, table.athleteId, table.createdAt),
   ]
 );
+
+export const staffProfiles = pgTable("staff_profiles", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  nikKtp: text("nik_ktp"),
+  phone: text("phone"),
+  address: text("address"),
+  bankName: text("bank_name"),
+  bankAccountNo: text("bank_account_no"),
+  bankAccountHolder: text("bank_account_holder"),
+  notes: text("notes"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const docTypes = ["kk", "birth_cert", "ktp", "bpjs_tk", "insurance", "photo"] as const;
+
+export const athleteDocuments = pgTable("athlete_documents", {
+  id: id(),
+  athleteId: athleteRef(),
+  docType: text("doc_type", { enum: docTypes }).notNull(),
+  providerName: text("provider_name"),
+  storageKey: text("storage_key").notNull().unique(),
+  fileName: text("file_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  fileSize: integer("file_size").notNull(),
+  uploadedBy: uuid("uploaded_by").notNull().references(() => users.id, { onDelete: "restrict" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("athlete_documents_athlete_idx").on(t.athleteId)]);

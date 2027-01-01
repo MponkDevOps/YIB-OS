@@ -10,7 +10,7 @@ import type { SessionUser } from "@/lib/auth/session";
 export const ATHLETE_ADMIN_ROLES: readonly Role[] = ["superadmin", "admin_all", "admin_cabang"];
 export const ATHLETE_CREATE_ROLES: readonly Role[] = [...ATHLETE_ADMIN_ROLES, "head_coach", "coach"];
 export const ATHLETE_READ_ROLES: readonly Role[] = [...ATHLETE_CREATE_ROLES, "ortu_atlet", "atlet"];
-export const ADMIN_FIELDS = ["full_name", "birth_date", "gender", "nik", "medical_notes", "primary_venue_id"] as const;
+export const ADMIN_FIELDS = ["full_name", "birth_date", "gender", "nik", "medical_notes", "current_belt", "primary_venue_id"] as const;
 export const QUICK_FIELDS = ["full_name", "birth_date", "gender", "primary_venue_id"] as const;
 
 /** Filter baris sesuai scope. undefined = semua. */
@@ -34,7 +34,7 @@ export async function findAthletes(user: SessionUser, where?: SQL, limit = 1, of
   const rows = await db.select({
     athlete_id: athletes.id, athlete_code: athletes.athleteCode, full_name: athletes.fullName,
     birth_date: athletes.birthDate, gender: athletes.gender, profile_status: athletes.profileStatus,
-    is_active: athletes.isActive,
+    is_active: athletes.isActive, current_belt: athletes.currentBelt,
     ...(nik && { nik: athletes.nik }),
     ...(medical && { medical_notes: athletes.medicalNotes }),
   }).from(athletes).where(and(athleteScope(user), where))
@@ -93,6 +93,11 @@ export function parseProfile(body: Record<string, unknown>) {
     if (nik && !/^\d{16}$/.test(nik)) throw bad("nik");
     out.nik = nik;
   }
+  if ("current_belt" in body) {
+    const belt = optional(body.current_belt, "current_belt");
+    if (belt && belt.length > 60) throw bad("current_belt");
+    out.currentBelt = belt;
+  }
   if ("medical_notes" in body) out.medicalNotes = optional(body.medical_notes, "medical_notes");
   return out;
 }
@@ -102,4 +107,12 @@ export function rethrowDuplicate(error: unknown): never {
     throw new ApiError(409, "Data duplikat atau bentrok");
   }
   throw error;
+}
+
+/** Tulis dokumen/link ortu: hanya role admin; admin_cabang wajib primary venue dalam scope. */
+export async function requireManagedAthlete(user: SessionUser, athleteId: string) {
+  if (!ATHLETE_ADMIN_ROLES.includes(user.role)) throw new ApiError(403, "Akses ditolak");
+  const [athlete] = await findAthletes(user, eq(athletes.id, athleteId));
+  if (!athlete || (user.role === "admin_cabang" && !athlete.primary_venue_id)) throw notFound();
+  return athlete;
 }

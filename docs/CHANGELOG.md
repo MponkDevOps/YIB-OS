@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- Modul CORE (migrasi `007`): CRUD cabang, akun staf + `staff_profiles`, dokumen atlet di Supabase Storage private, link ortu 1→N, `athletes.current_belt`.
 - `PATCH`/`DELETE` `/api/master/jurus/[jurusId]` dan `/api/master/jibengong/[id]`, tombol Publish, Edit, Hapus di `/curriculum`.
 - Hapus ditolak (409) jika sudah ada progres/evaluasi atlet; UI menawarkan nonaktifkan.
 ### Changed
