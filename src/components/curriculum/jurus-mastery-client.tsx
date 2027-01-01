@@ -1,21 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { VenueCode } from "@/lib/jurus-sessions";
 
-export interface AthleteOption { id: string; fullName: string; venueId: string; venueCode: VenueCode | null; }
+export interface AthleteOption { id: string; fullName: string; venueCodes: VenueCode[]; }
 export interface SessionDefRow { jurusId: string; sessionNo: number; title: string | null; }
 export interface ProgressItem { id: number | string; athleteId: string; jurusId: string; sessionNo: number; venueId: string; venueCode: VenueCode | null; completedAt: string | null; note: string | null; }
 export interface HistoryItem { id: number | string; athleteId: string; jurusId: string; sessionNo: number; venueId: string; venueCode: VenueCode | null; action: string; completedAt: string | null; note: string | null; createdAt: string; }
 export interface MasteryOverview { masteredCount: number; totalJurusCount: number; label: string; items: Array<{ jurusId: string; jurusCode: string | null; jurusName: string | null; totalSessions: number; completedSessions: number; status: "dikuasai" | "proses" | "belum_mulai"; missingSessionNos: number[]; }>; }
 
 interface Props {
-  role: string; canWrite: boolean; hideCoachNotes: boolean; athletes: AthleteOption[];
+  canWrite: boolean; hideCoachNotes: boolean; athletes: AthleteOption[]; venueOptions: VenueCode[];
   initialAthleteId: string; initialVenueCode: VenueCode | "ALL"; sessionDefs: SessionDefRow[];
   initialOverview: MasteryOverview; initialProgress: ProgressItem[]; initialHistory: HistoryItem[];
 }
 
-export function JurusMasteryClient({ role, canWrite, hideCoachNotes, athletes, initialAthleteId, initialVenueCode, sessionDefs, initialOverview, initialProgress, initialHistory }: Props) {
+export function JurusMasteryClient({ canWrite, hideCoachNotes, athletes, venueOptions, initialAthleteId, initialVenueCode, sessionDefs, initialOverview, initialProgress, initialHistory }: Props) {
   const [athleteId, setAthleteId] = useState(initialAthleteId);
   const [venue, setVenue] = useState<VenueCode | "ALL">(initialVenueCode);
   const [overview, setOverview] = useState(initialOverview);
@@ -35,24 +35,38 @@ export function JurusMasteryClient({ role, canWrite, hideCoachNotes, athletes, i
   const progMap = useMemo(() => new Map(progress.map((p) => [`${p.jurusId}:${p.sessionNo}`, p])), [progress]);
   const jurusNames = useMemo(() => new Map(overview.items.map((i) => [i.jurusId, i.jurusName ?? i.jurusCode ?? i.jurusId])), [overview.items]);
 
-  async function reload(nextId: string, nextVenue: VenueCode | "ALL") {
-    if (!nextId) return;
-    const qs = new URLSearchParams({ athleteId: nextId });
-    if (nextVenue !== "ALL") qs.set("venueCode", nextVenue);
-    const res = await fetch(`/api/jurus-progress?${qs.toString()}`, { cache: "no-store" });
+  const latestId = useRef(initialAthleteId);
+  const shown = venue === "ALL" ? athletes : athletes.filter((a) => a.venueCodes.includes(venue));
+
+  async function reload(id: string) {
+    if (!id) return;
+    const res = await fetch(`/api/jurus-progress?athleteId=${id}`, { cache: "no-store" });
     const data = await res.json();
+    if (latestId.current !== id) return;
     if (!res.ok) return setMsg(data.error ?? "Gagal memuat progres");
-    if (data.overview) setOverview(data.overview);
-    setProgress(data.progress ?? []);
-    setHistory(data.history ?? []);
+    setOverview(data.overview);
+    setProgress(data.progress);
+    setHistory(data.history);
+  }
+
+  function selectAthlete(id: string) {
+    if (id === athleteId) return;
+    latestId.current = id;
+    setAthleteId(id); setNotes({}); setMsg(null); setProgress([]); setHistory([]);
+    void reload(id);
+  }
+
+  function selectVenue(next: VenueCode | "ALL") {
+    setVenue(next);
+    const list = next === "ALL" ? athletes : athletes.filter((a) => a.venueCodes.includes(next));
+    if (!list.some((a) => a.id === athleteId)) selectAthlete(list[0]?.id ?? "");
   }
 
   async function toggle(jurusId: string, sessionNo: number, completed: boolean) {
     if (!canWrite || !athleteId) return;
     const key = `${jurusId}:${sessionNo}`;
     setBusy(key); setMsg(null);
-    const active = athletes.find((a) => a.id === athleteId);
-    const venueCode: VenueCode = venue !== "ALL" ? venue : active?.venueCode ?? "HSOLEH";
+    const venueCode = venue === "ALL" ? undefined : venue;
     const res = await fetch("/api/jurus-progress", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ athleteId, jurusId, sessionNo, venueCode, completed, note: hideCoachNotes ? undefined : notes[key] }),
@@ -60,7 +74,7 @@ export function JurusMasteryClient({ role, canWrite, hideCoachNotes, athletes, i
     setBusy(null);
     const data = await res.json();
     if (!res.ok) return setMsg(data.error ?? "Gagal update sesi");
-    await reload(athleteId, venue);
+    await reload(athleteId);
     setMsg(`Sesi ${sessionNo} ditandai ${completed ? "selesai" : "belum selesai"}.`);
   }
 
@@ -68,23 +82,24 @@ export function JurusMasteryClient({ role, canWrite, hideCoachNotes, athletes, i
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div>
-          <p className="text-xs text-slate-500">Evaluasi Jurus v0.9.0 · Role: {role}</p>
-          <h1 className="text-xl font-semibold text-slate-900">{overview.label}</h1>
+          <p className="text-xs text-slate-500">Mastery Jurus</p>
+          <h1 className="text-xl font-semibold text-slate-900">{athleteId ? overview.label : "Belum ada data atlet"}</h1>
         </div>
         <div className="flex gap-2">
-          <select value={athleteId} onChange={(e) => { setAthleteId(e.target.value); void reload(e.target.value, venue); }} className="rounded border px-3 py-2 text-sm">
-            {athletes.map((a) => <option key={a.id} value={a.id}>{a.fullName} {a.venueCode ? `[${a.venueCode}]` : ""}</option>)}
+          <select value={athleteId} aria-label="Atlet" onChange={(e) => selectAthlete(e.target.value)} className="rounded border px-3 py-2 text-sm">
+            {shown.map((a) => <option key={a.id} value={a.id}>{a.fullName} {a.venueCodes.length ? `[${a.venueCodes.join(", ")}]` : ""}</option>)}
           </select>
-          <select value={venue} onChange={(e) => { const v = e.target.value as VenueCode | "ALL"; setVenue(v); void reload(athleteId, v); }} className="rounded border px-3 py-2 text-sm">
-            <option value="ALL">Semua Cabang</option>
-            <option value="HSOLEH">HSOLEH</option>
-            <option value="TAMINI">TAMINI</option>
-          </select>
+          {venueOptions.length > 0 && (
+            <select value={venue} aria-label="Cabang" onChange={(e) => selectVenue(e.target.value as VenueCode | "ALL")} className="rounded border px-3 py-2 text-sm">
+              <option value="ALL">Semua Cabang</option>
+              {venueOptions.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          )}
         </div>
       </div>
       {msg && <div className="rounded-lg border bg-slate-50 px-4 py-2 text-sm">{msg}</div>}
       <div className="space-y-3">
-        {overview.items.map((item) => {
+        {athleteId && overview.items.map((item) => {
           const defs = defsByJurus.get(item.jurusId) ?? [];
           const badge = item.status === "dikuasai" ? "bg-emerald-100 text-emerald-800" : item.status === "proses" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700";
           return (

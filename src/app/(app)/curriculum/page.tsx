@@ -14,7 +14,7 @@ export default async function CurriculumPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!MASTER_READ_ROLES.includes(user.role)) notFound();
-  if (isOwnRole(user.role)) redirect("/curriculum/mastery");
+  if (isOwnRole(user.role)) redirect("/evaluasi");
   const db = getDb();
   const [jurus, jibengong] = await Promise.all([
     db.select().from(masterJurus).orderBy(asc(masterJurus.code)),
@@ -28,7 +28,7 @@ export default async function CurriculumPage() {
     <div className="max-w-4xl">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Kurikulum</h1>
-        <Link href="/curriculum/mastery" className="rounded bg-red-800 px-4 py-2 text-white">Evaluasi atlet</Link>
+        <Link href="/evaluasi" className="rounded bg-red-800 px-4 py-2 text-white">Evaluasi atlet</Link>
       </div>
 
       <h2 className="mt-6 text-lg font-semibold">Jurus</h2>

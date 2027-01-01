@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0] - 2027-01-01
+### Added
+- Sesi jurus (migrasi `006`), `/api/jurus-progress`, menu "Evaluasi" dan hub `/evaluasi` (JibenGong, Mastery Jurus).
+### Fixed
+- Form dan riwayat JibenGong dipulihkan di `/evaluasi/jibengong`; `/curriculum/mastery` menjadi redirect.
+- `/api/jurus-progress`: scope atlet dan `venue_id` penempatan aktif ditegakkan di server; simpan progres + riwayat atomik.
+
 ## [0.8.0] - 2026-12-30
 ### Added
 - Halaman `/curriculum` (jurus, JibenGong, tambah jurus, verifikasi) dan `/curriculum/jurus/[jurusId]` (mapping).

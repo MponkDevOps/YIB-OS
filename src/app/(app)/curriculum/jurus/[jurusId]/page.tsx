@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function JurusSessionsPage(props: { params: Promise<{ jurusId: string }> }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (user.role === "ortu_atlet" || user.role === "atlet") redirect("/curriculum/mastery");
+  if (user.role === "ortu_atlet" || user.role === "atlet") redirect("/evaluasi/mastery");
   const { jurusId } = await props.params;
   const db = getDb();
   const rows = await db.select({ id: masterJurus.id, code: masterJurus.code, name: masterJurus.name }).from(masterJurus).where(eq(masterJurus.id, jurusId)).limit(1);

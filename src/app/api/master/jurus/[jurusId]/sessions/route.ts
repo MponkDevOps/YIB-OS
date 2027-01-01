@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-const db = getDb();
 import { masterJurus, masterJurusSessions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth/session";
 import { canWriteMasterJurus } from "@/lib/jurus-sessions";
@@ -14,6 +13,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ jurusId: s
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (user.role === "ortu_atlet" || user.role === "atlet") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { jurusId } = await ctx.params;
+  const db = getDb();
   const sessions = await db.select().from(masterJurusSessions).where(eq(masterJurusSessions.jurusId, jurusId)).orderBy(asc(masterJurusSessions.sessionNo));
   return NextResponse.json({ jurusId, totalSessions: sessions.length, sessions });
 }
@@ -23,6 +23,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jurusId: s
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!canWriteMasterJurus(user.role)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { jurusId } = await ctx.params;
+  const db = getDb();
   const jurus = await db.select({ id: masterJurus.id }).from(masterJurus).where(eq(masterJurus.id, jurusId)).limit(1);
   if (!jurus.length) return NextResponse.json({ error: "Jurus tidak ditemukan" }, { status: 404 });
   const parsed = schema.safeParse(await req.json());
